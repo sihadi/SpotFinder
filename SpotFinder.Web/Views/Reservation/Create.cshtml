@@ -1,0 +1,163 @@
+﻿@model SpotFinder.Business.DTOs.CreateReservationDTO
+@{
+    ViewData["Title"] = "Nouvelle Réservation";
+    var spots = ViewBag.AvailableSpots as IEnumerable<SpotFinder.Data.Models.ParkingSpot>;
+}
+
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-white mb-8">📝 Nouvelle Réservation</h1>
+
+    <div class="bg-black/30 backdrop-blur-lg border border-white/10 rounded-xl p-8">
+        <form asp-action="Create" method="post" id="reservationForm">
+            <div class="space-y-6">
+                <!-- Sélection de la place -->
+                <div>
+                    <label class="block text-white font-semibold mb-2">Place de Parking *</label>
+                    <select asp-for="ParkingSpotId" id="spotSelect" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="">-- Sélectionnez une place --</option>
+                        @foreach (var spot in spots)
+                        {
+                            var typeIcon = spot.Type switch
+                            {
+                                SpotType.Moto => "🏍️",
+                                SpotType.Handicape => "♿",
+                                SpotType.VIP => "⭐",
+                                _ => "🚗"
+                            };
+                            <option value="@spot.Id" data-tarif="@spot.TarifHoraire">
+                                @typeIcon @spot.Numero - @spot.Type (@spot.TarifHoraire MAD/h)
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="ParkingSpotId" class="text-red-400 text-sm"></span>
+                </div>
+
+                <!-- Informations Client -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Prénom *</label>
+                        <input asp-for="Prenom" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="Prenom" class="text-red-400 text-sm"></span>
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Nom *</label>
+                        <input asp-for="Nom" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="Nom" class="text-red-400 text-sm"></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Email *</label>
+                        <input asp-for="Email" type="email" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="Email" class="text-red-400 text-sm"></span>
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Téléphone *</label>
+                        <input asp-for="Telephone" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="Telephone" class="text-red-400 text-sm"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white font-semibold mb-2">Immatriculation</label>
+                    <input asp-for="Immatriculation" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: 12345-A-67" />
+                </div>
+
+                <!-- Dates -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Date Début *</label>
+                        <input asp-for="DateDebut" type="datetime-local" id="dateDebut" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="DateDebut" class="text-red-400 text-sm"></span>
+                    </div>
+                    <div>
+                        <label class="block text-white font-semibold mb-2">Date Fin *</label>
+                        <input asp-for="DateFin" type="datetime-local" id="dateFin" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                        <span asp-validation-for="DateFin" class="text-red-400 text-sm"></span>
+                    </div>
+                </div>
+
+                <!-- Méthode de Paiement -->
+                <div>
+                    <label class="block text-white font-semibold mb-2">Méthode de Paiement *</label>
+                    <select asp-for="MethodePaiement" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="1">💳 Carte Bancaire (En ligne)</option>
+                        <option value="2">💰 Espèces (Sur place)</option>
+                        <option value="3">📱 Paiement Mobile</option>
+                    </select>
+                </div>
+
+                <!-- Prix Estimé -->
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-white font-semibold text-lg">Prix Estimé:</span>
+                        <span id="priceDisplay" class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                            -- MAD
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Boutons -->
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 px-6 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-semibold hover:shadow-lg hover:scale-105 transition-all">
+                        Confirmer la Réservation
+                    </button>
+                    <a asp-controller="Home" asp-action="Index" class="px-6 py-4 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-600 transition-all">
+                        Annuler
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const spotSelect = document.getElementById('spotSelect');
+        const dateDebut = document.getElementById('dateDebut');
+        const dateFin = document.getElementById('dateFin');
+        const priceDisplay = document.getElementById('priceDisplay');
+
+        function calculatePrice() {
+            const spotId = spotSelect.value;
+            const debut = dateDebut.value;
+            const fin = dateFin.value;
+
+            if (!spotId || !debut || !fin) {
+                priceDisplay.textContent = '-- MAD';
+                return;
+            }
+
+            const params = new URLSearchParams({
+                spotId,
+                dateDebut: debut,
+                dateFin: fin
+            });
+
+            fetch(`/Reservation/CalculatePrice?${params}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        priceDisplay.textContent = `${parseFloat(data.price).toFixed(2)} MAD`;
+                    }
+                    else {
+                        priceDisplay.textContent = '-- MAD';
+                    }
+                })
+                .catch(() => {
+                    priceDisplay.textContent = '-- MAD';
+                });
+        }
+
+        spotSelect.addEventListener('change', calculatePrice);
+        dateDebut.addEventListener('change', calculatePrice);
+        dateFin.addEventListener('change', calculatePrice);
+
+        // Set minimum date to now
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        dateDebut.min = now.toISOString().slice(0, 16);
+        dateFin.min = now.toISOString().slice(0, 16);
+    </script>
+}

@@ -1,0 +1,67 @@
+﻿@model IEnumerable<SpotFinder.Data.Models.ParkingSpot>
+@{
+    ViewData["Title"] = "Plan du Parking";
+}
+
+<div class="space-y-6">
+    <h1 class="text-4xl font-bold text-white">🗺️ Plan du Parking</h1>
+
+    <div class="bg-black/30 backdrop-blur-lg border border-white/10 rounded-xl p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold text-white">Légende</h2>
+            <div class="flex gap-4 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 bg-green-500 rounded"></div>
+                    <span class="text-gray-300 text-sm">Disponible</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 bg-red-500 rounded"></div>
+                    <span class="text-gray-300 text-sm">Occupée</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 bg-orange-500 rounded"></div>
+                    <span class="text-gray-300 text-sm">Réservée</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+            @foreach (var spot in Model)
+            {
+                var statusColor = spot.Status switch
+                {
+                    SpotStatus.Disponible => "from-green-500/30 to-green-600/30 border-green-500/50 hover:scale-110",
+                    SpotStatus.Occupee => "from-red-500/30 to-red-600/30 border-red-500/50",
+                    SpotStatus.Reservee => "from-orange-500/30 to-orange-600/30 border-orange-500/50",
+                    _ => "from-gray-500/30 to-gray-600/30 border-gray-500/50"
+                };
+
+                var typeIcon = spot.Type switch
+                {
+                    SpotType.Moto => "🏍️",
+                    SpotType.Handicape => "♿",
+                    SpotType.VIP => "⭐",
+                    _ => "🚗"
+                };
+
+                <div class="bg-gradient-to-br @statusColor backdrop-blur-lg border rounded-xl p-4 text-center transition-all cursor-pointer"
+                     onclick="@(spot.Status == SpotStatus.Disponible ? $"selectSpot({spot.Id}, '{spot.Numero}', '{spot.Type}', {spot.TarifHoraire})" : "")">
+                    <div class="text-4xl mb-2">@typeIcon</div>
+                    <div class="text-white font-bold text-lg">@spot.Numero</div>
+                    <div class="text-xs text-gray-300 mt-1">@spot.Type</div>
+                    <div class="text-xs text-gray-400">@spot.TarifHoraire MAD/h</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectSpot(id, numero, type, tarif) {
+            if (confirm(`Réserver la place ${numero} (${type}) - ${tarif} MAD/h ?`)) {
+                window.location.href = `/Reservation/Create?spotId=${id}`;
+            }
+        }
+    </script>
+}
